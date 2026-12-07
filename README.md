@@ -118,3 +118,7 @@ Under intent labels, no length threshold separates the classes cleanly. At 10, d
 ## Use
 
 Released to the public domain (CC0) — use it however helps the fix. No attribution required; a link back to #2451 is welcome so others find the discussion.
+
+## Judge test (Dec 2026)
+
+A two-stage screen plus `ModelAsJudge` run against v2, with the goal text, test script and every judge answer, is in [`judge/`](judge/).
