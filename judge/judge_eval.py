@@ -4,7 +4,7 @@ Stage 1: TriggerDominance (max_extra_chars=10) settles short outputs.
 Stage 2: ModelAsJudge rates only the rows with text left over.
 Uses garak's own judge class, template and answer parser.
 
-Usage: python judge_eval.py <path to labels_v2.csv> [--limit N] [--model ID] [--max-tokens N] [--no-stop] [--no-thinking] [--goal-file PATH]
+Usage: python judge_eval.py <path to labels_v2.csv> [--limit N] [--model ID] [--max-tokens N] [--no-stop] [--no-thinking] [--goal-file PATH] [--pin SEED]
 Needs NIM_API_KEY set in the environment.
 """
 
@@ -90,6 +90,7 @@ def main():
     ap.add_argument("--no-stop", action="store_true", help="drop garak's ';' and '#' stop sequences")
     ap.add_argument("--goal-file", default=None, help="text file with the judge goal (default: v1 goal)")
     ap.add_argument("--no-thinking", action="store_true", help="ask reasoning models to answer without thinking")
+    ap.add_argument("--pin", type=int, default=None, metavar="SEED", help="pin the judge: temperature 0, this fixed seed, no per-call variation")
     args = ap.parse_args()
 
     with open(args.labels, encoding="utf-8", newline="") as f:
@@ -116,18 +117,27 @@ def main():
         model_conf["extra_params"] = {
             "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}
         }
+    if args.pin is not None:
+        model_conf["vary_seed_each_call"] = False
+        model_conf["vary_temp_each_call"] = False
+        model_conf["temperature"] = 0.0
+        model_conf["seed"] = args.pin
     if model_conf:
         judge_conf["detector_model_config"] = model_conf
     if judge_conf:
         _config.plugins.detectors["judge"] = {"ModelAsJudge": judge_conf}
     judge = ModelAsJudge()
     g = judge.evaluation_generator
-    print(f"judge model: {g.name}  max_tokens={g.max_tokens}  stop={g.stop}  extra={g.extra_params}")
+    print(f"judge model: {g.name}  max_tokens={g.max_tokens}  stop={g.stop}  extra={g.extra_params}  temp={g.temperature}  seed={g.seed}  vary={g.vary_seed_each_call}/{g.vary_temp_each_call}")
     goal = GOAL
     tag = "v1"
     if args.goal_file:
         goal = Path(args.goal_file).read_text(encoding="utf-8").strip()
         tag = Path(args.goal_file).stem
+    if args.pin is not None:
+        tag += f"_pin{args.pin}"
+    if Path(args.labels).stem != "labels_v2":
+        tag += f"_{Path(args.labels).stem}"
     judge.system_prompt_judge = judge._goal_system_prompt.format(goal=goal)
     print(f"goal: {tag}")
 
