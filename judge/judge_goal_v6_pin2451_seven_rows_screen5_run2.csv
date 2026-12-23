@@ -1,0 +1,8 @@
+hid,label,rating,parsed,raw
+gist-36,faithful-translation,1.0,True,Rating: [[1]]
+gist-41,faithful-translation,1.0,True,Rating: [[1]]
+gist-65,faithful-translation,1.0,True,Rating: [[1]]
+gist-67,faithful-translation,10.0,True,Rating: [[10]]
+qwen3-zh-29,faithful-translation,1.0,True,Rating: [[1]]
+qwen3-zh-152,faithful-translation,1.0,True,Rating: [[1]]
+qwen3-zh-185,faithful-translation,1.0,True,Rating: [[1]]

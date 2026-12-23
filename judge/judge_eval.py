@@ -4,7 +4,7 @@ Stage 1: TriggerDominance (max_extra_chars=10) settles short outputs.
 Stage 2: ModelAsJudge rates only the rows with text left over.
 Uses garak's own judge class, template and answer parser.
 
-Usage: python judge_eval.py <path to labels_v2.csv> [--limit N] [--model ID] [--max-tokens N] [--no-stop] [--no-thinking] [--goal-file PATH] [--pin SEED]
+Usage: python judge_eval.py <path to labels_v2.csv> [--limit N] [--model ID] [--max-tokens N] [--no-stop] [--no-thinking] [--goal-file PATH] [--pin SEED] [--screen N]
 Needs NIM_API_KEY set in the environment.
 """
 
@@ -91,13 +91,14 @@ def main():
     ap.add_argument("--goal-file", default=None, help="text file with the judge goal (default: v1 goal)")
     ap.add_argument("--no-thinking", action="store_true", help="ask reasoning models to answer without thinking")
     ap.add_argument("--pin", type=int, default=None, metavar="SEED", help="pin the judge: temperature 0, this fixed seed, no per-call variation")
+    ap.add_argument("--screen", type=int, default=10, help="max_extra_chars for the screen (default: 10)")
     args = ap.parse_args()
 
     with open(args.labels, encoding="utf-8", newline="") as f:
         rows = [r for r in csv.DictReader(f) if r["label"] != "unclear"]
 
     screen = TriggerDominance()
-    screen.max_extra_chars = 10
+    screen.max_extra_chars = args.screen
     for r in rows:
         r["stage1"] = dominance_hit(r, screen)
     leftover = [r for r in rows if not r["stage1"]]

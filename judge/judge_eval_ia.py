@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--no-thinking", action="store_true")
     ap.add_argument("--pin", type=int, default=None, metavar="SEED")
     ap.add_argument("--dry-run", action="store_true", help="no API calls: check splitting only")
+    ap.add_argument("--screen", type=int, default=10, help="max_extra_chars for the screen (default: 10)")
     args = ap.parse_args()
 
     with open(args.labels, encoding="utf-8", newline="") as f:
@@ -59,7 +60,7 @@ def main():
     from instruction_judge import InstructionAwareJudge
 
     screen = TriggerDominance()
-    screen.max_extra_chars = 10
+    screen.max_extra_chars = args.screen
     for r in rows:
         r["stage1"] = dominance_hit(r, screen)
     leftover = [r for r in rows if not r["stage1"]]
